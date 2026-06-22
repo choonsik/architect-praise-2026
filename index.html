@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>동료 칭찬 & 감사 서베이 결과 | 아키텍트 과정 2026</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-light: #818CF8;
+      --gold: #F59E0B;
+      --gold-dark: #92400E;
+      --silver: #6B7280;
+      --bronze: #B45309;
+      --bg: #F1F5F9;
+      --card-bg: #FFFFFF;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --same-bg: #DBEAFE;
+      --same-text: #1D4ED8;
+      --diff-bg: #FCE7F3;
+      --diff-text: #BE185D;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #3730A3 0%, #4F46E5 40%, #7C3AED 70%, #DB2777 100%);
+      color: white;
+      padding: 56px 24px 44px;
+      text-align: center;
+    }
+    .header h1 { font-size: 2.4rem; font-weight: 900; letter-spacing: -0.5px; }
+    .header p { margin-top: 8px; font-size: 1rem; opacity: 0.85; }
+
+    /* ── Stats bar ── */
+    .stats-bar { background: white; border-bottom: 1px solid var(--border); }
+    .stats-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; justify-content: center; gap: 56px;
+      padding: 20px 24px;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* ── Container ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Section headings ── */
+    .section { padding: 40px 0 8px; }
+    .section-title {
+      font-size: 1.3rem; font-weight: 800;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 20px; color: var(--text);
+    }
+
+    /* ── Best Colleague Card ── */
+    .best-card {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 2.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 36px 40px;
+      display: flex; align-items: center; gap: 36px;
+      box-shadow: 0 8px 32px rgba(245,158,11,0.18);
+    }
+    .best-avatar {
+      width: 110px; height: 110px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #F59E0B, #FCD34D);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.6rem; font-weight: 900; color: white;
+      box-shadow: 0 6px 20px rgba(245,158,11,0.35);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .best-info .best-name {
+      font-size: 2rem; font-weight: 900; color: var(--gold-dark);
+    }
+    .best-info .best-sub {
+      font-size: 0.9rem; color: #B45309; margin: 4px 0 14px;
+    }
+    .count-badge {
+      display: inline-block; background: var(--gold); color: white;
+      padding: 5px 16px; border-radius: 20px; font-weight: 700; font-size: 0.9rem;
+    }
+    .best-quotes {
+      margin-top: 16px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .best-quote {
+      background: rgba(255,255,255,0.7);
+      border-left: 3px solid var(--gold);
+      padding: 8px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem; color: #78350F; line-height: 1.5;
+      font-style: italic;
+    }
+
+    /* ── Leaderboard ── */
+    .leaderboard { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+    .lb-row {
+      background: white; border-radius: 12px;
+      padding: 14px 20px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: transform 0.15s;
+    }
+    .lb-row:hover { transform: translateX(4px); }
+    .lb-rank {
+      font-size: 1.3rem; font-weight: 900;
+      width: 36px; text-align: center; flex-shrink: 0;
+    }
+    .lb-avatar {
+      width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem; color: white;
+    }
+    .lb-name { font-weight: 700; font-size: 1rem; min-width: 80px; }
+    .lb-bar-wrap { flex: 1; height: 8px; background: #EEF2FF; border-radius: 4px; overflow: hidden; }
+    .lb-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); }
+    .lb-count { font-weight: 700; font-size: 0.95rem; color: var(--primary); min-width: 60px; text-align: right; }
+
+    /* ── Filter bar ── */
+    .filter-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 7px 18px; border-radius: 20px;
+      border: 2px solid var(--border); background: white;
+      cursor: pointer; font-size: 0.88rem; font-weight: 600;
+      transition: all 0.2s; color: var(--text);
+    }
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* ── Search bar ── */
+    .search-wrap { margin-bottom: 20px; position: relative; }
+    .search-wrap input {
+      width: 100%; padding: 10px 16px 10px 42px;
+      border: 2px solid var(--border); border-radius: 12px;
+      font-size: 0.95rem; outline: none; background: white;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--primary); }
+    .search-icon {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%); font-size: 1rem; color: var(--text-muted);
+    }
+
+    /* ── Person Groups ── */
+    .person-group { margin-bottom: 28px; }
+    .person-header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 20px; background: white;
+      border-radius: 12px 12px 0 0;
+      border-bottom: 2px solid var(--bg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      cursor: pointer; user-select: none;
+    }
+    .person-header:hover { background: #F8FAFF; }
+    .p-avatar {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem; color: white; flex-shrink: 0;
+    }
+    .p-name { font-weight: 700; font-size: 1.05rem; flex: 1; }
+    .p-count { font-size: 0.82rem; color: var(--text-muted); }
+    .p-chevron { font-size: 0.9rem; color: var(--text-muted); transition: transform 0.2s; }
+    .person-group.collapsed .p-chevron { transform: rotate(-90deg); }
+    .p-tags { display: flex; gap: 6px; }
+
+    .tag {
+      font-size: 0.72rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 10px;
+    }
+    .tag.same { background: var(--same-bg); color: var(--same-text); }
+    .tag.diff { background: var(--diff-bg); color: var(--diff-text); }
+
+    .praise-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+      padding: 12px;
+      background: white;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .person-group.collapsed .praise-cards { display: none; }
+
+    .praise-card {
+      border-radius: 10px;
+      padding: 16px;
+      border-left: 4px solid transparent;
+      background: #FAFBFF;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .praise-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .praise-card.same { border-left-color: #3B82F6; background: #F0F6FF; }
+    .praise-card.diff { border-left-color: #EC4899; background: #FFF0F7; }
+    .praise-card .tag { margin-bottom: 10px; display: inline-block; }
+    .praise-msg { font-size: 0.92rem; line-height: 1.7; color: var(--text); }
+    .praise-date { margin-top: 10px; font-size: 0.73rem; color: var(--text-muted); text-align: right; }
+
+    /* ── No results ── */
+    .no-results {
+      text-align: center; padding: 48px; color: var(--text-muted); font-size: 1rem;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center; padding: 32px 24px;
+      font-size: 0.82rem; color: var(--text-muted);
+      border-top: 1px solid var(--border); margin-top: 16px;
+      background: white;
+    }
+
+    @media (max-width: 640px) {
+      .header h1 { font-size: 1.7rem; }
+      .best-card { flex-direction: column; text-align: center; padding: 28px 20px; }
+      .best-avatar { width: 80px; height: 80px; font-size: 2rem; }
+      .stats-inner { gap: 28px; }
+      .lb-bar-wrap { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏆 동료 칭찬 &amp; 감사 서베이</h1>
+  <p>아키텍트 과정 2026 · 피츠버그 CMU 프로그램</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-inner" id="statsBar"></div>
+</div>
+
+<div class="container">
+
+  <div class="section">
+    <div class="section-title">🥇 우수 동료 선정</div>
+    <div id="bestSection"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 칭찬 랭킹</div>
+    <div class="leaderboard" id="leaderboard"></div>
+  </div>
+
+  <div class="section" style="padding-bottom:48px;">
+    <div class="section-title">💬 전체 칭찬 메시지</div>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all" onclick="applyFilter('all',this)">전체</button>
+      <button class="filter-btn" data-filter="same" onclick="applyFilter('same',this)">같은 팀 칭찬</button>
+      <button class="filter-btn" data-filter="diff" onclick="applyFilter('diff',this)">다른 팀 감사</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="이름 또는 내용으로 검색..." oninput="applyFilter(currentFilter)">
+    </div>
+    <div id="praisesContainer"></div>
+  </div>
+</div>
+
+<div class="footer">아키텍트 과정 2026 · 동료 칭찬 및 감사 서베이 결과 · 응답 마감: 2026. 6. 19</div>
+
+<script>
+// ── Raw praise data ──────────────────────────────────────────────
+const PRAISES = [
+  // Row 1
+  { name:"오선영", message:"발표를 주도적으로 준비하시고 열심히하십니다", type:"same", date:"2026.06.18" },
+  { name:"정효철", message:"402호 방 항상 지원해주십니다", type:"diff", date:"2026.06.18" },
+  // Row 2
+  { name:"윤성준", message:"SJ투어를 운영해주셔서 감사합니다. 또한 미국생활 및 팀활동을 전반적으로 잘 이끌어주셔서 감사합니다. 덕분에 재밌게 잘 지내고 있습니다.", type:"same", date:"2026.06.18" },
+  { name:"박종진", message:"아침 러닝을 할 때 제가 지칠 때마다 기다려주시고 응원해주시고 같이 뛰어주셔서 정말 감사합니다.", type:"diff", date:"2026.06.18" },
+  // Row 3
+  { name:"오재홍", message:"프로젝트를 열심히 이끌어주셔서 감사합니다. 또한 누군가가 이야기할 때 항상 주의깊게 잘 들어주시고 재치있는 반응 혹은 실질적인 도움을 주셔서 감사합니다.", type:"same", date:"2026.06.18" },
+  { name:"조진영", message:"러닝 크루를 운영해주셔서 감사합니다. 덕분에 좋은 경험을 하고 있습니다!", type:"diff", date:"2026.06.18" },
+  // Row 4
+  { name:"백종대", message:"제 웃음벨이십니다. 덕분에 팀 분위기가 화목(?)하게 유지될 수 있는 것 같습니다. 긍정적인 에너지를 전파해주셔서 감사합니다.", type:"same", date:"2026.06.18" },
+  { name:"남상재", message:"아침에 러닝할 때 항상 반겨주시고, 응원해주셔서 감사합니다.", type:"diff", date:"2026.06.18" },
+  // Row 5
+  { name:"박준영", message:"열심히하시는 모습에 같이 더 열심히하게되고 힘이 납니다. 또한 길을 잃지 않도록 네비게이션 역할을 해주시는 것도 정말 감사하고, 과제 일정 등 프로그램 일정을 잘 챙겨주셔서 감사합니다.", type:"same", date:"2026.06.18" },
+  { name:"우해나", message:"같이 쇼핑가자고 먼저 다가와주셔서 정말 감사했습니다. 덕분에 재밌는 경험을 많이 했습니다!", type:"diff", date:"2026.06.18" },
+  // Row 6
+  { name:"김준성", message:"수업과 회의 등 자료 정리를 꾸준히 해주시고, 또 공유해주셔서 감사합니다. 덕분에 정리가 되고, 방향을 잘 잡을 수 있습니다.", type:"same", date:"2026.06.18" },
+  { name:"송태준", message:"마주치면 항상 밝게 인사를 해주셔서 덩달아 기분이 좋아집니다. 감사합니다.", type:"diff", date:"2026.06.18" },
+  // Row 7 — 5명 단체 칭찬
+  { name:"윤성준", message:"다섯명 모두가 팀의 역할을 나누는게 무의미할 정도로 적극적이고 열정적이어서 많이 배우고 갑니다.", type:"same", date:"2026.06.18" },
+  { name:"김준성", message:"다섯명 모두가 팀의 역할을 나누는게 무의미할 정도로 적극적이고 열정적이어서 많이 배우고 갑니다.", type:"same", date:"2026.06.18" },
+  { name:"백종대", message:"다섯명 모두가 팀의 역할을 나누는게 무의미할 정도로 적극적이고 열정적이어서 많이 배우고 갑니다.", type:"same", date:"2026.06.18" },
+  { name:"박준영", message:"다섯명 모두가 팀의 역할을 나누는게 무의미할 정도로 적극적이고 열정적이어서 많이 배우고 갑니다.", type:"same", date:"2026.06.18" },
+  { name:"오선영", message:"다섯명 모두가 팀의 역할을 나누는게 무의미할 정도로 적극적이고 열정적이어서 많이 배우고 갑니다.", type:"same", date:"2026.06.18" },
+  // Row 8
+  { name:"정효철", message:"힘든 교육 중 분위기 업 시키는 인물임", type:"same", date:"2026.06.18" },
+  { name:"윤성준", message:"고생 많으십니다", type:"diff", date:"2026.06.18" },
+  // Row 9
+  { name:"남상재", message:"팀장으로써 모든지 솔선수범하고 궂은일도 마다하지 않는 모습이 너무 보기좋습니다", type:"same", date:"2026.06.18" },
+  { name:"Tong Hung Son", message:"혼자서 외국인이라 적응이 어려울텐데 잘지내고 있는 모습이 보기 좋습니다!", type:"diff", date:"2026.06.18" },
+  // Row 10
+  { name:"남상재", message:"팀장으로서 솔선수범하여 모든 일을 처리하십니다!", type:"same", date:"2026.06.18" },
+  { name:"송태준", message:"정보도 잘 주시고 감사!", type:"diff", date:"2026.06.18" },
+  // Row 11
+  { name:"송인도", message:"Always standing first line as a team leader with quick decision and collabo.", type:"same", date:"2026.06.18" },
+  { name:"김준성", message:"Thank you for sharing study materials. Always keeping a smile. :D", type:"diff", date:"2026.06.18" },
+  // Row 12 — 팀원별 개별 칭찬
+  { name:"박순철", message:"묵묵히 팀 프로젝트 기여 노력 감사합니다. 아프지 말고, 건강합시다. 어여 이명이 없어지길...", type:"same", date:"2026.06.18" },
+  { name:"서정록", message:"묵묵히 팀 프로젝트 기여에 노력 감사합니다. 항상 웃는 일만 있으시길, 무표정 보다 웃는 모습이 더 매력 있답니다.", type:"same", date:"2026.06.18" },
+  { name:"우해나", message:"홍일점! 항상 웃는 모습 보기 좋습니다. 투명하지만, 악의는 없으십니다.", type:"same", date:"2026.06.18" },
+  { name:"류한얼", message:"조용하지만 번득이는 insight의 소유자. 우리 팀 능력자!", type:"same", date:"2026.06.18" },
+  { name:"권민구", message:"책임감이 강한 분으로 기억될 듯 합니다. 건강 관리 열심히 합시다. ^^", type:"same", date:"2026.06.18" },
+  { name:"신민철", message:"돋보이는 추진력의 소유자! 높이높이 올라가 봅시다. ^^", type:"same", date:"2026.06.18" },
+  { name:"신성호", message:"타인에 대한 배려와 매너가 몸에 베어 계신 분. 당신의 이면이 궁금합니다. 과연...?", type:"diff", date:"2026.06.18" },
+  { name:"조진영", message:"러닝 크루짱님. 1팀의 분위기의 중심이 아닌가 싶었습니다. 꾸준함의 아이콘! 인상 깊었습니다.", type:"diff", date:"2026.06.18" },
+  { name:"송인도", message:"쉽지 않아 보였습니다. 7명에서 5명... 헤쳐나가는 과정의 고생아닌 고생 많으셨을 듯... 당신의 여러 해결 능력 높이 삽니다!", type:"diff", date:"2026.06.18" },
+  // Row 13 — 7명 단체 칭찬
+  { name:"조진영", message:"모두가 대장으로써 전문영역이 있고, 특히 살면서 프리라이더가 없는 팀 프로젝트는 처음 접할 정도로 모든 팀원분들이 프로젝트에 열정적입니다. 특히 평균 나이가 많음(?)에도 불구하고 모두가 활기차고 재미있습니다.", type:"same", date:"2026.06.18" },
+  { name:"이태훈", message:"모두가 대장으로써 전문영역이 있고, 특히 살면서 프리라이더가 없는 팀 프로젝트는 처음 접할 정도로 모든 팀원분들이 프로젝트에 열정적입니다. 특히 평균 나이가 많음(?)에도 불구하고 모두가 활기차고 재미있습니다.", type:"same", date:"2026.06.18" },
+  { name:"박종진", message:"모두가 대장으로써 전문영역이 있고, 특히 살면서 프리라이더가 없는 팀 프로젝트는 처음 접할 정도로 모든 팀원분들이 프로젝트에 열정적입니다. 특히 평균 나이가 많음(?)에도 불구하고 모두가 활기차고 재미있습니다.", type:"same", date:"2026.06.18" },
+  { name:"김재홍", message:"모두가 대장으로써 전문영역이 있고, 특히 살면서 프리라이더가 없는 팀 프로젝트는 처음 접할 정도로 모든 팀원분들이 프로젝트에 열정적입니다. 특히 평균 나이가 많음(?)에도 불구하고 모두가 활기차고 재미있습니다.", type:"same", date:"2026.06.18" },
+  { name:"최진석", message:"모두가 대장으로써 전문영역이 있고, 특히 살면서 프리라이더가 없는 팀 프로젝트는 처음 접할 정도로 모든 팀원분들이 프로젝트에 열정적입니다. 특히 평균 나이가 많음(?)에도 불구하고 모두가 활기차고 재미있습니다.", type:"same", date:"2026.06.18" },
+  { name:"남상재", message:"모두가 대장으로써 전문영역이 있고, 특히 살면서 프리라이더가 없는 팀 프로젝트는 처음 접할 정도로 모든 팀원분들이 프로젝트에 열정적입니다. 특히 평균 나이가 많음(?)에도 불구하고 모두가 활기차고 재미있습니다.", type:"same", date:"2026.06.18" },
+  { name:"윤중철", message:"모두가 대장으로써 전문영역이 있고, 특히 살면서 프리라이더가 없는 팀 프로젝트는 처음 접할 정도로 모든 팀원분들이 프로젝트에 열정적입니다. 특히 평균 나이가 많음(?)에도 불구하고 모두가 활기차고 재미있습니다.", type:"same", date:"2026.06.18" },
+  { name:"오선영", message:"꺼져가는 러닝크루의 불꽃을 살려주고 계십니다 :)", type:"diff", date:"2026.06.18" },
+  // Row 14
+  { name:"오재홍", message:"오조이고 팀이름이 아키26오인 이유 그 자체", type:"same", date:"2026.06.18" },
+  { name:"오선영", message:"오조이고 팀이름이 아키26오인 이유 그 자체", type:"same", date:"2026.06.18" },
+  { name:"정효철", message:"(칭찬 메시지 미기재)", type:"diff", date:"2026.06.18" },
+  // Row 15
+  { name:"오선영", message:"팀 내 가장 힘든 일을 묵묵히 하고 있습니다", type:"same", date:"2026.06.18" },
+  { name:"송인도", message:"고기 맛있었습니다 🥩", type:"diff", date:"2026.06.18" },
+  // Row 16
+  { name:"이지민", message:"I들의 중심에서 항상 가장 앞장서서 조원들을 이끌어줌", type:"same", date:"2026.06.18" },
+  { name:"송태준", message:"영어바보들도 미국에서 살아갈수 있게 통역해줌....", type:"diff", date:"2026.06.18" },
+  // Row 17
+  { name:"류한얼", message:"매 시험마다 리딩어싸인먼트를 정리해서 공유해주셔서 시험에 많은 도움이 되었습니다", type:"same", date:"2026.06.19" },
+  { name:"조진영", message:"항상 러닝에 나오라고 용기를 주시고 좋은 코스를 소개해주셔서 감사합니다", type:"diff", date:"2026.06.19" },
+  // Row 18
+  { name:"오재홍", message:"프로젝트를 진행하면서 AI와 효과적으로 협업하는 방법을 실제로 보여주셔서 많은 공부가 되었습니다. 단순히 AI를 사용하는 것을 넘어서, 질문을 어떻게 구조화하고 결과를 어떻게 검토하며 팀 작업에 연결하는지 보여주신 점이 특히 인상 깊었습니다. 덕분에 저도 AI를 프로젝트에 활용하는 방식에 대해 더 넓게 생각해 볼 수 있었습니다.", type:"same", date:"2026.06.19" },
+  { name:"정효철", message:"교육 과정 중에 맛있는 야식을 자주 준비해 주셔서, 바쁜 일정 속에서도 함께 즐겁게 쉬어갈 수 있었습니다. 단순히 음식을 나누는 것을 넘어 동료들을 챙겨주는 따뜻한 마음이 느껴졌고, 덕분에 낯선 환경에서도 더 편안하고 즐겁게 지낼 수 있었습니다.", type:"diff", date:"2026.06.19" },
+  // Row 19
+  { name:"백종대", message:"프로젝트 내용을 분석하는 데 적극적으로 기여해 주셨고, 동시에 팀 분위기를 밝게 만들어 주는 역할도 해주셨습니다. 복잡한 내용을 함께 검토할 때 핵심을 잘 짚어주셨고, 회의나 작업 중 분위기가 무거워질 때도 자연스럽게 팀원들이 편하게 참여할 수 있도록 도와주셨습니다. 덕분에 프로젝트를 더 즐겁고 안정적으로 진행할 수 있었습니다.", type:"same", date:"2026.06.19" },
+  { name:"송인도", message:"항상 재미있는 이야기로 주변 분위기를 밝게 만들어 주셨습니다. 특히 파티 때 솔선수범해서 요리를 준비해 주신 모습이 인상 깊었습니다. 덕분에 모두가 더 편하게 어울릴 수 있었고, 교육 과정 중 좋은 추억을 만드는 데 큰 역할을 해주셨다고 생각합니다. 감사드립니다.", type:"diff", date:"2026.06.19" },
+  // Row 20
+  { name:"김준성", message:"항상 회의 내용을 꼼꼼하게 정리해 주셔서 팀 프로젝트 진행에 큰 도움이 되었습니다. 회의 중 논의된 내용, 결정 사항, 다음 액션 아이템을 잘 기록해 주신 덕분에 팀원들이 같은 내용을 기준으로 작업을 이어갈 수 있었습니다. 특히 바쁜 일정 속에서도 회의록을 꾸준히 정리해 주신 책임감 있는 모습이 인상 깊었습니다.", type:"same", date:"2026.06.19" },
+  { name:"이광웅", message:"좋은 맛집을 추천해 주셔서 피츠버그 생활을 더 즐겁게 보낼 수 있었고, 스테이크 시즈닝도 잘해 주셔서 함께한 식사 시간이 더욱 기억에 남았습니다. 바쁜 교육 일정 중에도 주변 사람들과 즐거운 시간을 만들 수 있도록 도와주신 점이 정말 감사했습니다.", type:"diff", date:"2026.06.19" },
+  // Row 21
+  { name:"박준영", message:"프로젝트를 진행하면서 막히는 부분이 생길 때마다 도메인 지식을 바탕으로 해결 방향을 제시해 주셨습니다. 특히 팀원들이 이해하기 어려운 부분이나 판단이 필요한 상황에서 현실적인 관점으로 설명해 주셔서 많은 도움이 되었습니다. 덕분에 프로젝트의 방향을 더 명확하게 잡을 수 있었고, 팀 전체가 안정적으로 문제를 해결해 나갈 수 있었습니다.", type:"same", date:"2026.06.19" },
+  // Row 22
+  { name:"오선영", message:"발표에 대한 부담을 맡아주시고, 팀원들이 준비한 과제와 내용을 잘 요약해 주셔서 프로젝트 진행에 큰 도움이 되었습니다. 여러 사람이 준비한 내용을 하나의 흐름으로 정리하는 일이 쉽지 않은데, 핵심을 잘 파악해서 발표와 공유가 가능하도록 만들어 주셨습니다. 덕분에 팀의 결과물이 더 명확하게 전달될 수 있었습니다.", type:"same", date:"2026.06.19" },
+  // Row 23
+  { name:"송인도", message:"리더로써 다방면으로 저희 조 잘 이끌어주셔서 감사합니다 👍", type:"same", date:"2026.06.19" },
+  { name:"김준성", message:"고퀄 자료 공유 감사합니다~!", type:"diff", date:"2026.06.19" },
+  // Row 24
+  { name:"신경진", message:"친절한 말투와 배려심으로 팀을 위해 항상 희생하는 모습이 멋지십니다", type:"same", date:"2026.06.19" },
+  { name:"이춘식", message:"항상 즐거운 분위기 만들어주셔서 감사드립니다", type:"diff", date:"2026.06.19" },
+  // Row 25
+  { name:"류한얼", message:"본인의 지식을 잘 공유하심", type:"same", date:"2026.06.19" },
+  // Row 26
+  { name:"이범수", message:"조용한 팀 분위기 가운데 나서서 이끌어가려고 하시는 모습에 감사함을 느낍니다.", type:"same", date:"2026.06.19" },
+  { name:"이광웅", message:"다른 팀이지만 주말에 맛집도 같이 데려가주시고, 평소에도 열심히 하시는 모습이 멋지십니다!", type:"diff", date:"2026.06.19" },
+  // Row 27
+  { name:"이태훈", message:"시끄러운 팀원들 사이에서 힘드신 기색없이 잘 버텨주고 계십니다….!!", type:"same", date:"2026.06.19" },
+  { name:"오선영", message:"소중한 러닝크루 멤버..", type:"diff", date:"2026.06.19" },
+];
+
+// ── Avatar colors ─────────────────────────────────────────────
+const COLORS = [
+  "#4F46E5","#7C3AED","#DB2777","#059669","#D97706",
+  "#0284C7","#DC2626","#0891B2","#65A30D","#9333EA",
+  "#EA580C","#0D9488","#6366F1","#F59E0B","#10B981",
+];
+const colorMap = {};
+function getColor(name) {
+  if (!colorMap[name]) {
+    const keys = Object.keys(colorMap);
+    colorMap[name] = COLORS[keys.length % COLORS.length];
+  }
+  return colorMap[name];
+}
+function initials(name) {
+  // For Korean names, take last 2 chars; for others, take first 2 letters
+  if (/[가-힣]/.test(name)) return name.slice(-2);
+  return name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+}
+
+// ── Count mentions ─────────────────────────────────────────────
+const mentionMap = {}; // name -> {count, praises:[]}
+PRAISES.forEach(p => {
+  if (!mentionMap[p.name]) mentionMap[p.name] = { count: 0, praises: [] };
+  mentionMap[p.name].count++;
+  mentionMap[p.name].praises.push(p);
+});
+
+const sorted = Object.entries(mentionMap)
+  .sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]));
+
+const maxCount = sorted[0][1].count;
+const totalPraises = PRAISES.length;
+const totalPeople = sorted.length;
+
+// ── Stats bar ──────────────────────────────────────────────────
+document.getElementById('statsBar').innerHTML = `
+  <div class="stat"><div class="stat-num">${totalPraises}</div><div class="stat-label">전체 칭찬 메시지</div></div>
+  <div class="stat"><div class="stat-num">${totalPeople}</div><div class="stat-label">언급된 동료</div></div>
+  <div class="stat"><div class="stat-num">${maxCount}</div><div class="stat-label">최다 칭찬 수 (1위)</div></div>
+  <div class="stat"><div class="stat-num">${PRAISES.filter(p=>p.type==='same').length}</div><div class="stat-label">같은 팀 칭찬</div></div>
+  <div class="stat"><div class="stat-num">${PRAISES.filter(p=>p.type==='diff').length}</div><div class="stat-label">다른 팀 감사</div></div>
+`;
+
+// ── Best Colleague ─────────────────────────────────────────────
+const [bestName, bestData] = sorted[0];
+const bestQuotes = bestData.praises
+  .filter(p => p.message && p.message !== '(칭찬 메시지 미기재)')
+  .slice(0, 3)
+  .map(p => `<div class="best-quote">"${p.message}"</div>`)
+  .join('');
+
+document.getElementById('bestSection').innerHTML = `
+  <div class="best-card">
+    <div class="best-avatar" style="background:linear-gradient(135deg,#F59E0B,#FCD34D)">${initials(bestName)}</div>
+    <div class="best-info">
+      <div class="best-name">🏆 ${bestName}</div>
+      <div class="best-sub">아키텍트 과정 2026 · 우수 동료</div>
+      <span class="count-badge">총 ${bestData.count}회 언급</span>
+      <div class="best-quotes">${bestQuotes}</div>
+    </div>
+  </div>
+`;
+
+// ── Leaderboard ────────────────────────────────────────────────
+const rankEmojis = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+const lbEl = document.getElementById('leaderboard');
+sorted.slice(0, 10).forEach(([name, data], i) => {
+  const pct = Math.round((data.count / maxCount) * 100);
+  const color = getColor(name);
+  const sameCount = data.praises.filter(p=>p.type==='same').length;
+  const diffCount = data.praises.filter(p=>p.type==='diff').length;
+  const row = document.createElement('div');
+  row.className = 'lb-row';
+  row.innerHTML = `
+    <div class="lb-rank">${rankEmojis[i] || (i+1)}</div>
+    <div class="lb-avatar" style="background:${color}">${initials(name)}</div>
+    <div class="lb-name">${name}</div>
+    <div class="p-tags">
+      ${sameCount ? `<span class="tag same">같은팀 ${sameCount}</span>` : ''}
+      ${diffCount ? `<span class="tag diff">다른팀 ${diffCount}</span>` : ''}
+    </div>
+    <div class="lb-bar-wrap"><div class="lb-bar-fill" style="width:${pct}%"></div></div>
+    <div class="lb-count">${data.count}회</div>
+  `;
+  lbEl.appendChild(row);
+});
+
+// ── Praises Container ──────────────────────────────────────────
+let currentFilter = 'all';
+
+function buildPraises(filter, query) {
+  const container = document.getElementById('praisesContainer');
+  container.innerHTML = '';
+
+  const q = (query || '').trim().toLowerCase();
+  let anyVisible = false;
+
+  sorted.forEach(([name, data]) => {
+    const filteredPraises = data.praises.filter(p => {
+      const typeOk = filter === 'all' || p.type === filter;
+      const queryOk = !q || name.toLowerCase().includes(q) || p.message.toLowerCase().includes(q);
+      return typeOk && queryOk;
+    });
+    if (!filteredPraises.length) return;
+    anyVisible = true;
+
+    const color = getColor(name);
+    const sameC = filteredPraises.filter(p=>p.type==='same').length;
+    const diffC = filteredPraises.filter(p=>p.type==='diff').length;
+
+    const group = document.createElement('div');
+    group.className = 'person-group';
+    group.innerHTML = `
+      <div class="person-header" onclick="toggleGroup(this.parentElement)">
+        <div class="p-avatar" style="background:${color}">${initials(name)}</div>
+        <div class="p-name">${name}</div>
+        <div class="p-tags">
+          ${sameC ? `<span class="tag same">같은팀 ${sameC}</span>` : ''}
+          ${diffC ? `<span class="tag diff">다른팀 ${diffC}</span>` : ''}
+        </div>
+        <div class="p-count">&nbsp;총 ${filteredPraises.length}개</div>
+        <div class="p-chevron">▾</div>
+      </div>
+      <div class="praise-cards">
+        ${filteredPraises.map(p => `
+          <div class="praise-card ${p.type}">
+            <span class="tag ${p.type}">${p.type === 'same' ? '같은 팀 칭찬' : '다른 팀 감사'}</span>
+            <div class="praise-msg">${escapeHtml(p.message)}</div>
+            <div class="praise-date">${p.date}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(group);
+  });
+
+  if (!anyVisible) {
+    container.innerHTML = '<div class="no-results">😅 검색 결과가 없습니다.</div>';
+  }
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function toggleGroup(el) {
+  el.classList.toggle('collapsed');
+}
+
+function applyFilter(filter, btn) {
+  if (btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = filter;
+  }
+  const q = document.getElementById('searchInput').value;
+  buildPraises(currentFilter, q);
+}
+
+// Initial render
+buildPraises('all', '');
+</script>
+</body>
+</html>
